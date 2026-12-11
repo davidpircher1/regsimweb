@@ -1,5 +1,5 @@
 import {pcToMar, mbrToIr} from './microinstructions/dataMovement';
-import type { SimulatorState, Instruction, InstructionStep, InstructionDefinition } from './types';
+import type { SimulatorState, Instruction, InstructionStep } from './types';
 import { incrementPc } from './microinstructions/control';
 import { readInstructionMem } from './microinstructions/memory';
 import { microOps } from './microinstructions';

@@ -69,6 +69,7 @@ describe('runInstructions', () => {
 
         expect(result.dataMemory[5].value).toBe(42);
         expect(result.dataMemory[4]).toEqual(state.dataMemory[4]);   // other memory cells unchanged
+        expect(state.dataMemory[5].value).toBe(0); 
     });
 
     it('encode/decode round-trip pre záporné operandy pri rôznych addressing módoch', () => {

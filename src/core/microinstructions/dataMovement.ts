@@ -1,4 +1,4 @@
-import type { SimulatorState, Instruction } from '../types';
+import type { SimulatorState} from '../types';
 import { decode } from '../decoder'
 
 
@@ -44,3 +44,27 @@ export function mbrAddToMar(state: SimulatorState) : SimulatorState {
     mar: state.mbr,
   };
 }
+
+export function mbrAddToPc(state: SimulatorState) : SimulatorState {
+  return {
+    ...state,
+    pc: state.mbr,
+  }
+}
+
+export function marToMbr(state: SimulatorState) : SimulatorState {
+  return {
+    ...state,
+    mbr: state.mar,
+  }
+}
+
+export function srToAcc(state: SimulatorState) : SimulatorState {
+  const valueOfSR = Number(state.sr.c) << 3 | Number(state.sr.v) << 2 | Number(state.sr.n) << 1 | Number(state.sr.z) 
+
+  return {
+    ...state,
+    acc: valueOfSR,
+  }
+}
+

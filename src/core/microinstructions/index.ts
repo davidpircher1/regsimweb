@@ -1,13 +1,15 @@
 import type { SimulatorState } from "../types";
 
-import { accToMbr, mbrToAcc, pcToMar, mbrToIr, irAddToMbr, mbrAddToMar} from './dataMovement';
+import { accToMbr, mbrToAcc, pcToMar, mbrToIr, irAddToMbr, mbrAddToMar, mbrAddToPc, marToMbr, srToAcc} from './dataMovement';
 import { readInstructionMem, readDataMem, writeDataMem } from './memory';
 import { incrementPc, halt} from './control';
 import { decrementAcc, incrementAcc, mAdd, mDiv, mMul, mSub } from "./arithmetic";
-import { compare, testAcc, testCF, testnAcc, testnCF } from "./flags";
-import { leftShiftAcc, mAnd, mOr, mXor, notAcc, rightShiftAcc } from "./logic";
+import { clearSR, compare, setC, setN, setV, setZ, testAcc, testCF, testnAcc, testnCF } from "./flags";
+import { leftShiftAcc, leftShiftAccVbit, mAnd, mOr, mXor, notAcc, rightShiftAcc, rightShiftAccVbit } from "./logic";
 
 export const microOps: Record<string, (state: SimulatorState) => SimulatorState> = {
+    // nop, microinstruction which does nothing
+    'NOP': (state) => state,
     // data movement
     'PC=>MAR': pcToMar,
     'ACC=>MBR': accToMbr,
@@ -15,6 +17,9 @@ export const microOps: Record<string, (state: SimulatorState) => SimulatorState>
     'MBR=>IR': mbrToIr,
     'IRadd.=>MBR': irAddToMbr,
     'MBRadd.=>MAR': mbrAddToMar,
+    'MBRadd.=>PC': mbrAddToPc,
+    'MAR=>MBR': marToMbr,
+    'SR=>ACC': srToAcc,
     // memory 
     'READ MEM': readInstructionMem,
     'READ DATA': readDataMem,
@@ -42,4 +47,11 @@ export const microOps: Record<string, (state: SimulatorState) => SimulatorState>
     'mAnd': mAnd,
     'mOr': mOr,
     'mXor': mXor,
+    'leftShiftACCVF': leftShiftAccVbit,
+    'rightShiftACCVF': rightShiftAccVbit,
+    'clearSR': clearSR,
+    'SEC': setC,
+    'SEZ': setZ,
+    'SEN': setN,
+    'SEV': setV,
 };

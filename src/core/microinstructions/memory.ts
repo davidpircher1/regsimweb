@@ -17,7 +17,7 @@ export function readDataMem(state: SimulatorState) : SimulatorState {
 
 
 export function writeDataMem(state: SimulatorState) : SimulatorState {
-    const newDataMemory = state.dataMemory;
+    const newDataMemory = [...state.dataMemory];
 
     newDataMemory[state.mar] = {value: state.mbr, breakpoint: false};
 

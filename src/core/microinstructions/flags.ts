@@ -25,3 +25,23 @@ export function testCF(state: SimulatorState) : SimulatorState {
 export function testnCF(state: SimulatorState) : SimulatorState {
     return {...state, sr: {...state.sr, z: state.sr["c"] === true} }
 }
+
+export function clearSR(state: SimulatorState) : SimulatorState {
+  return { ...state, sr: { c:false, v: false, n: false, z: false} }
+}
+
+export function setZ(state: SimulatorState) : SimulatorState {
+  return { ...state, sr: { ...state.sr, z: true}}
+}
+
+export function setN(state: SimulatorState) : SimulatorState {
+  return { ...state, sr: { ...state.sr, n: true}}
+}
+
+export function setC(state: SimulatorState) : SimulatorState {
+  return { ...state, sr: { ...state.sr, c: true}}
+}
+
+export function setV(state: SimulatorState) : SimulatorState {
+  return { ...state, sr: { ...state.sr, v: true}}
+}
