@@ -1,42 +1,49 @@
+import { jumpInstruction, valueInstruction } from "./microinstructions/instructionCreate";
 import type { InstructionDefinition } from "./types";
 
 export const instructionLibrary: Record<number, InstructionDefinition> = {
     // ADD instruction
-    0: {id: 0, name: 'ADD', steps: [
-        {type: 'micro', op: 'mADD'},
-    ], allowedAddressingMode: [0,1,2]},
+    0: {id: 0, name: 'ADD', modes: valueInstruction('mADD'), usesOperand: true},
     // STORE instruction
-    1: {id: 1, name: 'STORE', steps: [
-        {type: 'micro', op: 'WRITE MEM'}
-    ], allowedAddressingMode: [1,2]},
+    1: {id: 1, name: 'STORE', modes: {1: [
+        {type: 'micro', op:'IRadd.=>MBR'},
+        {type: 'micro', op:'MBRadd.=>MAR'},
+        {type: 'micro', op:'ACC=>MBR'},
+        {type: 'micro', op:'WRITE MEM'},
+    ], 2: [
+        {type: 'micro', op:'IRadd.=>MBR'},
+        {type: 'micro', op:'MBRadd.=>MAR'},
+        {type: 'micro', op:'READ DATA'},
+        {type: 'micro', op:'MBRadd.=>MAR'},
+        {type: 'micro', op:'ACC=>MBR'},
+        {type: 'micro', op:'WRITE MEM'},       
+    ]}, usesOperand: true},
     // LOAD instruction
-    2: {id: 2, name: 'LOAD', steps: [
-        {type: 'micro', op: 'MBR=>ACC'},
-    ], allowedAddressingMode: [0,1,2]},
+    2: {id: 2, name: 'LOAD', modes: valueInstruction('MBR=>ACC', [1,2]), usesOperand: true},
     // HALT instruction
-    3: {id: 3, name: 'HALT', steps: [], allowedAddressingMode: []},
+    3: {id: 3, name: 'HALT', modes: {}, usesOperand: false},
     // SUB instruction
-    4: {id: 4, name: 'SUB', steps: [
-        {type: 'micro', op: 'mSUB'},
-    ], allowedAddressingMode: [0,1,2]},
+    4: {id: 4, name: 'SUB', modes: valueInstruction('mSUB'), usesOperand: true},
     // MUL instruction
-    5: {id: 5, name: 'MUL', steps: [
-        {type: 'micro', op: 'mMUL'},
-    ], allowedAddressingMode: [0,1,2]},
+    5: {id: 5, name: 'MUL', modes: valueInstruction('mMUL'), usesOperand: true},
     // DIV instruction
-    6: {id: 6, name: 'DIV', steps: [
-        {type: 'micro', op: 'mDIV'},
-    ], allowedAddressingMode: [0,1,2]},
+    6: {id: 6, name: 'DIV', modes: valueInstruction('mDIV'), usesOperand: true},
     // NOT instruciton
-    7: {id: 7, name: 'NOT', steps: [
-        {type: 'micro', op: 'notACC'},
-    ], allowedAddressingMode: []},
-    8: {id: 8, name: 'AND', steps: [
-        {type: 'micro', op: 'mAND'},
-    ], allowedAddressingMode: [0,1,2]},
-    9: {id: 9, name: 'OR', steps: [
-        {type: 'micro', op: 'mOR'},
-    ], allowedAddressingMode: [0,1,2]},
+    7: {id: 7, name: 'NOT', modes: {0:[{type: 'micro', op: 'notACC'}]}, usesOperand: false},
+    8: {id: 8, name: 'AND', modes: valueInstruction('mAND'), usesOperand: true},
+    9: {id: 9, name: 'OR', modes: valueInstruction('mOR'), usesOperand: true},
+    10: {id: 10, name: 'XOR', modes: valueInstruction('mXOR'), usesOperand: true},
+    11: {id: 11, name: 'CMP', modes: valueInstruction('CMP'), usesOperand: true},
+    12: {id: 12, name: 'JMP', modes: jumpInstruction(), usesOperand: true},
+    13: {id: 13, name: 'JZ', modes: jumpInstruction('testACC'), usesOperand: true},
+    14: {id: 14, name: 'JNZ', modes: jumpInstruction('testnACC'), usesOperand: true},
+    14: {id: 14, name: 'JNZ', steps: [
+        {type: 'micro', op: 'testACC'},
+         {type: 'micro', op: 'MBRadd.=>PC'},
+    ], allowedAddressingMode: [0]},
+    15: {id: 15, name: 'INC', steps: [
+        {type: 'micro', op: 'testACC'},
+    ], allowedAddressingMode: [0]},
 
 };
 

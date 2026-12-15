@@ -1,6 +1,7 @@
 import type { InstructionStep } from "./types";
 
-export const addressingModeLibrary: Record<number, InstructionStep[]> = {
+// this one is for read value from address
+export const readOperand: Record<number, InstructionStep[]> = {
     0: [
         {type: 'micro', op: 'IRadd.=>MBR'} // loading value from operand
     ],

@@ -42,6 +42,6 @@ export type InstructionStep = MicroInstruction | RefStep; // choosing right type
 export interface InstructionDefinition {
     id: number, // opcode of new instruction
     name: string,
-    steps: InstructionStep[], // array of custom instruction, it can be microinstruction mixed with custom
-    allowedAddressingMode: number[]
+    modes: Partial<Record<0 | 1 | 2, InstructionStep[]>>
+    usesOperand: boolean
 }
