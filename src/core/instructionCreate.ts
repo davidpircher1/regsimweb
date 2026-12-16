@@ -1,5 +1,5 @@
-import { readOperand } from "../addressingLibrary";
-import type { InstructionStep } from "../types";
+import { readOperand } from "./addressingLibrary";
+import type { InstructionStep } from "./types";
 
 
 // creating instruction with microinstruction and mode together

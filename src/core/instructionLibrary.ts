@@ -1,4 +1,4 @@
-import { incDecInstruction, jumpInstruction, valueInstruction } from "./microinstructions/instructionCreate";
+import { incDecInstruction, jumpInstruction, valueInstruction } from "./instructionCreate";
 import type { InstructionDefinition } from "./types";
 
 export const instructionLibrary: Record<number, InstructionDefinition> = {

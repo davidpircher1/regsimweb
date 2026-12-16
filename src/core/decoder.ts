@@ -62,6 +62,11 @@ export function fetchCycle(state: SimulatorState) : {state: SimulatorState, inst
 
 // run 1 microinstruction
 export function runStep(step: InstructionStep, state: SimulatorState, mode: number) : SimulatorState {
+    // test wasnt good, skip step
+    if(state.skipNext) {
+        return {...state, skipNext: false}
+    }
+
     if(step.type === "micro") {
         // microinstruction
         return microOps[step.op](state); // call function from microOps table with 1 argument (state)

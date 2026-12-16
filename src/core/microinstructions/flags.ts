@@ -3,14 +3,14 @@ import type { SimulatorState } from "../types"
 export function testAcc(state: SimulatorState) : SimulatorState {
   return {
     ...state,
-    sr: {...state.sr, z: state.acc === 0}
+    skipNext: state.acc !== 0, // skip next instruction, if Acc > 0
   }
 }
 
 export function testnAcc(state: SimulatorState) : SimulatorState {
   return {
     ...state, 
-    sr: {...state.sr, z: state.acc !== 0}
+    skipNext: state.acc === 0 // skip next instruction, if Acc = 0
   }
 }
 
@@ -19,11 +19,11 @@ export function compare(state: SimulatorState): SimulatorState {
 }
 
 export function testCF(state: SimulatorState) : SimulatorState {
-    return {...state, sr: {...state.sr, z: state.sr["c"] === false} }
+    return {...state, skipNext: state.sr["c"]} // skip next instruction, if C = 1
 }
 
 export function testnCF(state: SimulatorState) : SimulatorState {
-    return {...state, sr: {...state.sr, z: state.sr["c"] === true} }
+    return {...state, skipNext: !state.sr["c"]} // skip next instruction, if C = 0
 }
 
 export function clearSR(state: SimulatorState) : SimulatorState {

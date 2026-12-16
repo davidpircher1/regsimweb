@@ -4,12 +4,10 @@ interface MemoryCell {
     breakpoint: boolean
 }
 
-type AddressingMode = 0|1|2
-
 // instruction 
 export interface Instruction {
     operand: number, 
-    addressing: AddressingMode,
+    addressing: number,
     opcode: number
 }
 
@@ -23,7 +21,8 @@ export interface SimulatorState {
     sr: {c: boolean, v: boolean, n: boolean, z: boolean} // flags
     instructionMemory: MemoryCell[], // instructions will be here
     dataMemory: MemoryCell[], // data will be here
-    halted: boolean
+    halted: boolean,
+    skipNext: boolean // for conditioned jumps 
 }
 
 // micro instruction

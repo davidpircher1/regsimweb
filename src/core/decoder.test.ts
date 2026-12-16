@@ -83,4 +83,122 @@ describe('runInstructions', () => {
         }
     }
     });
+
+    it('LOAD with address mode 2', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.instructionMemory[2] = { value: encode({ opcode: 2, addressing: 2, operand: 7 }), breakpoint: false };
+        state.dataMemory[7] = { value: 8, breakpoint: false };   // it should read value 8 as the next address
+        state.dataMemory[8] = { value: 100, breakpoint: false };   // it should read value 100 to acc
+
+        const result = runInstructions(state);
+
+        expect(result.acc).toBe(100);
+        expect(result.mar).toBe(8);
+    });
+
+    it('LOAD with address mode 0', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.instructionMemory[2] = { value: encode({ opcode: 2, addressing: 0, operand: 7 }), breakpoint: false };
+        expect(() => runInstructions(state)).toThrow("doesnt have this type of mode");
+    });
+
+
+    it('STORE with address mode 2', () => {
+        const state = createTestState();
+        state.acc = 4;
+        state.pc = 2;
+        state.instructionMemory[2] = { value: encode({ opcode: 1, addressing: 2, operand: 7 }), breakpoint: false };
+        state.dataMemory[7] = { value: 8, breakpoint: false };   // it should read value 8 as the next address
+
+        const result = runInstructions(state); 
+
+        expect(result.dataMemory[8].value).toBe(4)
+    });
+
+
+    it('JMP instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.instructionMemory[2] = { value: encode({ opcode: 12, addressing: 0, operand: 15 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+
+        expect(result.pc).toBe(15)
+    });
+
+    it('HALT instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.instructionMemory[2] = { value: encode({ opcode: 3, addressing: 0, operand: 0 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+
+        expect(result.halted).toBe(true)
+    });
+
+    it('RLV 33 times returns ACC and V to original state', () => {
+        let state = createTestState();
+        state.instructionMemory[2] = { value: encode({ opcode: 22, addressing: 0, operand: 0 }), breakpoint: false };
+        state.acc = 0b1011001;
+        state.sr = { ...state.sr, v: true };
+
+        for (let i = 0; i < 33; i++) {
+            state.pc = 2;
+            state = runInstructions(state);
+        }
+
+        expect(state.acc).toBe(0b1011001);
+        expect(state.sr.v).toBe(true);
+    });
+
+    it('JZ instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        //state.acc = 11; acc is set by default to 0.
+        state.instructionMemory[2] = { value: encode({ opcode: 13, addressing: 0, operand: 15 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+
+        expect(result.pc).toBe(15)
+    });
+
+
+    it('JNZ instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.acc = 11;
+        state.instructionMemory[2] = { value: encode({ opcode: 14, addressing: 0, operand: 15 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+
+        expect(result.pc).toBe(15)
+    });
+
+
+    it('JC instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.sr.c = false
+        state.instructionMemory[2] = { value: encode({ opcode: 20, addressing: 0, operand: 15 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+
+        expect(result.pc).toBe(15)
+    });
+
+
+    it('JNC instruction', () => {
+        const state = createTestState();
+        state.pc = 2;
+        state.sr.c = true
+        state.instructionMemory[2] = { value: encode({ opcode: 21, addressing: 0, operand: 15 }), breakpoint: false };
+
+        const result = runInstructions(state); 
+        
+        expect(result.pc).toBe(15)
+    });
+
+
 });
