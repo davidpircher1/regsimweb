@@ -1,4 +1,4 @@
-import { jumpInstruction, valueInstruction } from "./microinstructions/instructionCreate";
+import { incDecInstruction, jumpInstruction, valueInstruction } from "./microinstructions/instructionCreate";
 import type { InstructionDefinition } from "./types";
 
 export const instructionLibrary: Record<number, InstructionDefinition> = {
@@ -21,7 +21,7 @@ export const instructionLibrary: Record<number, InstructionDefinition> = {
     // LOAD instruction
     2: {id: 2, name: 'LOAD', modes: valueInstruction('MBR=>ACC', [1,2]), usesOperand: true},
     // HALT instruction
-    3: {id: 3, name: 'HALT', modes: {}, usesOperand: false},
+    3: {id: 3, name: 'HALT', modes: {0:[{type: 'micro', op: 'HALT'}]}, usesOperand: false},
     // SUB instruction
     4: {id: 4, name: 'SUB', modes: valueInstruction('mSUB'), usesOperand: true},
     // MUL instruction
@@ -37,13 +37,15 @@ export const instructionLibrary: Record<number, InstructionDefinition> = {
     12: {id: 12, name: 'JMP', modes: jumpInstruction(), usesOperand: true},
     13: {id: 13, name: 'JZ', modes: jumpInstruction('testACC'), usesOperand: true},
     14: {id: 14, name: 'JNZ', modes: jumpInstruction('testnACC'), usesOperand: true},
-    14: {id: 14, name: 'JNZ', steps: [
-        {type: 'micro', op: 'testACC'},
-         {type: 'micro', op: 'MBRadd.=>PC'},
-    ], allowedAddressingMode: [0]},
-    15: {id: 15, name: 'INC', steps: [
-        {type: 'micro', op: 'testACC'},
-    ], allowedAddressingMode: [0]},
-
+    15: {id: 15, name: 'INC', modes: incDecInstruction('incrementACC'), usesOperand: true},
+    16: {id: 16, name: 'DEC', modes: incDecInstruction('decrementACC'), usesOperand: true},
+    17: {id: 17, name: 'ROL', modes: {0:[{type: 'micro', op: 'leftShiftACC'}]}, usesOperand: false},
+    18: {id: 18, name: 'ROR', modes: {0:[{type: 'micro', op: 'rightShiftACC'}]}, usesOperand: false},
+    19: {id: 19, name: 'NOP', modes: {0:[{type: 'micro', op: 'NOP'}]}, usesOperand: false},
+    20: {id: 20, name: 'JC', modes: jumpInstruction('testCF'), usesOperand: true},
+    21: {id: 21, name: 'JNC', modes: jumpInstruction('testnCF'), usesOperand: true},
+    22: {id: 22, name: 'RLV', modes: {0:[{type: 'micro', op: 'leftShiftACCVF'}]}, usesOperand: false},
+    23: {id: 23, name: 'RRV', modes: {0:[{type: 'micro', op: 'rightShiftACCVF'}]}, usesOperand: false},
+    24: {id: 24, name: 'CLSR', modes: {0:[{type: 'micro', op: 'clearSR'}]}, usesOperand: false},
 };
 

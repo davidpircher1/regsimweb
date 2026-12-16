@@ -4,7 +4,6 @@ import { incrementPc } from './microinstructions/control';
 import { readInstructionMem } from './microinstructions/memory';
 import { microOps } from './microinstructions';
 import { instructionLibrary } from './instructionLibrary';
-import { addressingModeLibrary } from './addressingLibrary';
 
 const operandBits = 24;
 const addressingBits = 2;
@@ -62,34 +61,48 @@ export function fetchCycle(state: SimulatorState) : {state: SimulatorState, inst
 }
 
 // run 1 microinstruction
-export function runStep(step: InstructionStep, state: SimulatorState) : SimulatorState {
+export function runStep(step: InstructionStep, state: SimulatorState, mode: number) : SimulatorState {
     if(step.type === "micro") {
         // microinstruction
         return microOps[step.op](state); // call function from microOps table with 1 argument (state)
     } else {
         // own instruction - recursive run 
-        return executeInstruction(step.instructionId, state); // recursive run for microinstructions of our self-created instrunction
+        return executeInstruction(step.instructionId, state, mode); // recursive run for microinstructions of our self-created instrunction
     }
 }
 
 // helping function to run through micro instructions
-function runSteps(steps: InstructionStep[], state: SimulatorState) : SimulatorState {
+function runSteps(steps: InstructionStep[], state: SimulatorState, mode: number) : SimulatorState {
     let current = state;
 
     for(let step of steps) {
-        current = runStep(step, current);
+        current = runStep(step, current, mode);
     }
 
     return current; // return state 
 }
 
 // run instruction 
-export function executeInstruction(opcode: number, state: SimulatorState) : SimulatorState {
+export function executeInstruction(opcode: number, state: SimulatorState, mode: number) : SimulatorState {
     let instruction = instructionLibrary[opcode]; // selecting instruction from lib
     let newState = state;
 
+    if(!instruction) {
+        throw new Error("This instruction is undefined!")
+    }
+
+    // if function doesnt use operand, use mode 0 as default, then cast it to 0|1|2
+    const key = (instruction.usesOperand ? mode : 0) as 0 | 1 | 2
+    // select microinstructions with proper mode
+    const steps = instruction.modes[key]; 
+
+    if (!steps) {
+        // undefined mode, means error
+        throw new Error("This instruction doesnt have this type of mode!"); 
+    }
+
     // executing micro instructions 
-    newState = runSteps(instruction.steps, newState);
+    newState = runSteps(steps, newState, key);
 
     return newState;
 }
@@ -98,21 +111,8 @@ export function executeInstruction(opcode: number, state: SimulatorState) : Simu
 export function runInstructions(state: SimulatorState) : SimulatorState {
     const { state: afterFetch, instruction } = fetchCycle(state); // Fetch
 
-    const instructionFull = instructionLibrary[instruction.opcode]; // Get instruction from library
-
     let current = afterFetch; 
 
-    // check if there is addressing mode for instruction
-    if (instructionFull.allowedAddressingMode.length > 0) {
-        if (!instructionFull.allowedAddressingMode.includes(instruction.addressing)) {
-            // if it is wrong number throw an error
-            throw new Error("This instruction does not allow this addressing mode!");
-        }
-
-        // if everything correct, run microinstructions from addressing modes
-        current = runSteps(addressingModeLibrary[instruction.addressing], current)
-    }
-
     // execute instruction and return state :)
-    return executeInstruction(instruction.opcode, current);
+    return executeInstruction(instruction.opcode, current, instruction.addressing);
 }

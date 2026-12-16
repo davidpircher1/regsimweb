@@ -4,10 +4,12 @@ interface MemoryCell {
     breakpoint: boolean
 }
 
+type AddressingMode = 0|1|2
+
 // instruction 
 export interface Instruction {
     operand: number, 
-    addressing: number,
+    addressing: AddressingMode,
     opcode: number
 }
 

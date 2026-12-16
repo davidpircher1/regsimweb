@@ -30,8 +30,8 @@ describe('runInstructions', () => {
         const state = createTestState();
         state.pc = 2;
         state.acc = 5;
-        // opcode=1, addressing=0, operand=10
-        state.instructionMemory[2] = { value: encode({ opcode: 1, addressing: 0, operand: 10 }), breakpoint: false };
+        // opcode=0, addressing=0, operand=10
+        state.instructionMemory[2] = { value: encode({ opcode: 0, addressing: 0, operand: 10 }), breakpoint: false };
 
         const result = runInstructions(state);
 
@@ -43,7 +43,7 @@ describe('runInstructions', () => {
         const state = createTestState();
         state.pc = 2;
         state.acc = 5;
-        state.instructionMemory[2] = { value: encode({ opcode: 1, addressing: 1, operand: 7 }), breakpoint: false };
+        state.instructionMemory[2] = { value: encode({ opcode: 0, addressing: 1, operand: 7 }), breakpoint: false };
         state.dataMemory[7] = { value: 100, breakpoint: false };   // it should add this value from address 7
 
         const result = runInstructions(state);
@@ -54,7 +54,7 @@ describe('runInstructions', () => {
     it('not allowed address mode', () => {
         const state = createTestState();
         state.pc = 2;
-        state.instructionMemory[2] = { value: encode({ opcode: 10, addressing: 2, operand: 0 }), breakpoint: false };
+        state.instructionMemory[2] = { value: encode({ opcode: 10, addressing: 3, operand: 0 }), breakpoint: false };
 
         expect(() => runInstructions(state)).toThrow();
     });
@@ -75,11 +75,11 @@ describe('runInstructions', () => {
     it('encode/decode round-trip pre záporné operandy pri rôznych addressing módoch', () => {
     for (const addressing of [0, 1, 2]) {
         for (const operand of [-8, -3, -100, 0, 7, 100]) {
-            const raw = encode({ opcode: 1, addressing, operand });
+            const raw = encode({ opcode: 0, addressing, operand });
             const result = decode(raw);
             expect(result.operand).toBe(operand);
             expect(result.addressing).toBe(addressing);
-            expect(result.opcode).toBe(1);
+            expect(result.opcode).toBe(0);
         }
     }
     });
