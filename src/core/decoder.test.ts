@@ -1,29 +1,9 @@
 // core/decoder.test.ts
 import { describe, it, expect } from 'vitest';
-import { fetchCycle } from './decoder';
 import { createTestState } from './testHelpers';
 import { runInstructions, encode, decode } from './decoder';
 import { writeDataMem } from './microinstructions/memory';
-
-describe('fetchCycle', () => {
-    it('load instruction and increment pc by 1', () => {
-        const state = createTestState();
-        state.pc = 2;
-        state.instructionMemory[2] = { value: 67, breakpoint: false };
-
-        const { state: newState, instruction } = fetchCycle(state);
-
-        expect(newState.mar).toBe(2);
-        expect(newState.mbr).toBe(67);
-        expect(newState.ir).toBe(67);
-        expect(newState.pc).toBe(3);
-
-        expect(instruction.opcode).toBe(3);
-        expect(instruction.addressing).toBe(1);
-        expect(instruction.operand).toBe(0);
-    });
-});
-
+import { expandSteps, microStep } from './decoder';
 
 describe('runInstructions', () => {
     it('ADD with address mode 0', () => {
@@ -199,6 +179,31 @@ describe('runInstructions', () => {
         
         expect(result.pc).toBe(15)
     });
+
+    it('expandSteps ADD with address mode 1', () => {
+        expect(expandSteps(0, 1)).toEqual([
+            'IRadd.=>MBR', 'MBRadd.=>MAR', 'READ DATA', 'mADD'
+        ])
+    })
+
+
+it('microStep ADD mode 1 equals runInstructions after 9 steps', () => {
+    let state = createTestState()
+
+    // ADD 5 in direct mode: ACC = ACC + dataMemory[5]
+    state.instructionMemory[0] = { value: encode({ opcode: 0, addressing: 1, operand: 5 }), breakpoint: false }
+    state.dataMemory[5] = { value: 7, breakpoint: false }
+    state.acc = 3
+    
+    // same instruction step by step: 4 fetch + DECODE + 4 ADD steps = 9
+    let stepped = state
+    for (let i = 0; i < 9; i++) {
+        stepped = microStep(stepped)
+    }
+
+    expect(stepped.acc).toBe(10)          // 3 + 7
+    expect(stepped.microStepIndex).toBe(0) // ready for next instruction
+})
 
 
 });

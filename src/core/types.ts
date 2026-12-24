@@ -22,7 +22,9 @@ export interface SimulatorState {
     instructionMemory: MemoryCell[], // instructions will be here
     dataMemory: MemoryCell[], // data will be here
     halted: boolean,
-    skipNext: boolean // for conditioned jumps 
+    skipNext: boolean, // for conditioned jumps
+    microSteps: string[],
+    microStepIndex: number, 
 }
 
 // micro instruction

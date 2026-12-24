@@ -1,13 +1,13 @@
-import {pcToMar, mbrToIr} from './microinstructions/dataMovement';
 import type { SimulatorState, Instruction, InstructionStep } from './types';
-import { incrementPc } from './microinstructions/control';
-import { readInstructionMem } from './microinstructions/memory';
 import { microOps } from './microinstructions';
 import { instructionLibrary } from './instructionLibrary';
 
-const operandBits = 24;
-const addressingBits = 2;
-const opcodeBits = 6;
+const operandBits = 24 as const;
+const addressingBits = 2 as const;
+const opcodeBits = 6 as const;
+
+export const fetchSteps = ['PC=>MAR', 'READ MEM', 'MBR=>IR', 'INCREMENT PC'] as const
+
 
 export function decode(instruction: number): Instruction {
     const opcode = instruction & ((1 << opcodeBits) - 1); // get number through mask
@@ -34,64 +34,23 @@ export function encode(instruction: Instruction): number {
          | instruction.opcode;
 }
 
-export function fetchCycle(state: SimulatorState) : {state: SimulatorState, instruction: Instruction} {
-    let currentState = state;
+export function runInstructions(state: SimulatorState) : SimulatorState {
+    let newState = state
 
-    // Load Program counter to memory address reg.
-    currentState = pcToMar(currentState);
+    // go through instruction list and execute them
+    do {
+        newState = microStep(newState)
+    } while (newState.microStepIndex !== 0 && !newState.halted);
 
-    // Read memory value from Mar and load it in to memory bus reg.
-    currentState = readInstructionMem(currentState);
-
-    // Load Mem. bus. reg. into Instruction reg.
-    currentState = mbrToIr(currentState);
-
-    // Increment Program counter for next run
-    currentState = incrementPc(currentState)
-
-    // Decode instruction - return opcode, address mode, operand
-    let decodedInstruction = decode(currentState.ir)
-
-    // Return state and instruction 
-    return { 
-        state: currentState,
-        instruction: decodedInstruction
-    }
-        
+    return newState
 }
 
-// run 1 microinstruction
-export function runStep(step: InstructionStep, state: SimulatorState, mode: number) : SimulatorState {
-    // test wasnt good, skip step
-    if(state.skipNext) {
-        return {...state, skipNext: false}
-    }
 
-    if(step.type === "micro") {
-        // microinstruction
-        return microOps[step.op](state); // call function from microOps table with 1 argument (state)
-    } else {
-        // own instruction - recursive run 
-        return executeInstruction(step.instructionId, state, mode); // recursive run for microinstructions of our self-created instrunction
-    }
-}
-
-// helping function to run through micro instructions
-function runSteps(steps: InstructionStep[], state: SimulatorState, mode: number) : SimulatorState {
-    let current = state;
-
-    for(let step of steps) {
-        current = runStep(step, current, mode);
-    }
-
-    return current; // return state 
-}
-
-// run instruction 
-export function executeInstruction(opcode: number, state: SimulatorState, mode: number) : SimulatorState {
+// this return array of microinstructions, call it after decode
+export function expandSteps(opcode: number, mode: number) : string[] {
     let instruction = instructionLibrary[opcode]; // selecting instruction from lib
-    let newState = state;
-
+    const result: string[] = [] 
+ 
     if(!instruction) {
         throw new Error("This instruction is undefined!")
     }
@@ -106,18 +65,50 @@ export function executeInstruction(opcode: number, state: SimulatorState, mode: 
         throw new Error("This instruction doesnt have this type of mode!"); 
     }
 
-    // executing micro instructions 
-    newState = runSteps(steps, newState, key);
+    steps.forEach((value) => {
+        if (value.type === 'micro') {
+            // normal microinstruction
+            result.push(value.op)
+        } else {
+            // own instruction, recursive call
+            result.push(...expandSteps(value.instructionId, key))
+        }
+    })
 
-    return newState;
+    return result
 }
 
+export function microStep(state: SimulatorState) : SimulatorState {
+    let newState: SimulatorState
+    const step = state.microSteps[state.microStepIndex]
 
-export function runInstructions(state: SimulatorState) : SimulatorState {
-    const { state: afterFetch, instruction } = fetchCycle(state); // Fetch
+    // halted, doing nothing
+    if (state.halted) {
+        return state
+    }
 
-    let current = afterFetch; 
+    // test wasnt good, skip step
+    if(state.skipNext) {
+        newState = {...state, skipNext: false, microStepIndex: state.microStepIndex +1}
+    }
+    else if (step === 'DECODE') {
+        // decode
+        const instruction = decode(state.ir)
+        newState = {...state, 
+            microSteps: [...state.microSteps, ...expandSteps(instruction.opcode, instruction.addressing)], 
+            microStepIndex: state.microStepIndex+1
+        }
+    } 
+    else {
+        // microinstruction execution
+        const executed = microOps[step](state)
+        newState = {...executed, microStepIndex: executed.microStepIndex + 1}
+    }
 
-    // execute instruction and return state :)
-    return executeInstruction(instruction.opcode, current, instruction.addressing);
+    // we run out of microinstructions
+    if(newState.microStepIndex >= newState.microSteps.length) {
+        newState = {...newState, microSteps: [...fetchSteps, 'DECODE'], microStepIndex: 0}
+    }
+
+    return newState
 }

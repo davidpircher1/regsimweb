@@ -1,4 +1,5 @@
 import type { SimulatorState } from "./types";
+import { fetchSteps } from "./decoder"
 
 export function createTestState() : SimulatorState{
     return {
@@ -11,6 +12,8 @@ export function createTestState() : SimulatorState{
         instructionMemory: Array.from({ length: 16 }, () => ({ value: 0, breakpoint: false })),
         dataMemory: Array.from({ length: 16 }, () => ({ value: 0, breakpoint: false })),
         halted: false,  
-        skipNext: false,  
+        skipNext: false, 
+        microSteps: [...fetchSteps, 'DECODE'],
+        microStepIndex: 0 
     }
 }
