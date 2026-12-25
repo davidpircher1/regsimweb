@@ -1,4 +1,4 @@
-import type { SimulatorState, Instruction, InstructionStep } from './types';
+import type { SimulatorState, Instruction } from './types';
 import { microOps } from './microinstructions';
 import { instructionLibrary } from './instructionLibrary';
 
@@ -6,7 +6,7 @@ const operandBits = 24 as const;
 const addressingBits = 2 as const;
 const opcodeBits = 6 as const;
 
-export const fetchSteps = ['PC=>MAR', 'READ MEM', 'MBR=>IR', 'INCREMENT PC'] as const
+export const fetchSteps = ['PC=>MAR', 'READ MEM', 'MBR=>IR', 'INCREMENT PC'] as const // fetch cycle microinstructions as const
 
 
 export function decode(instruction: number): Instruction {
@@ -34,12 +34,15 @@ export function encode(instruction: Instruction): number {
          | instruction.opcode;
 }
 
+
+// run through microinstructions
 export function runInstructions(state: SimulatorState) : SimulatorState {
     let newState = state
 
     // go through instruction list and execute them
     do {
         newState = microStep(newState)
+
     } while (newState.microStepIndex !== 0 && !newState.halted);
 
     return newState
@@ -78,6 +81,8 @@ export function expandSteps(opcode: number, mode: number) : string[] {
     return result
 }
 
+
+// execution of microninstructions
 export function microStep(state: SimulatorState) : SimulatorState {
     let newState: SimulatorState
     const step = state.microSteps[state.microStepIndex]
